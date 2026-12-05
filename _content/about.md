@@ -13,7 +13,7 @@ technologies: ['']
 language: 'en'
 ---
 
-I am Troels Elsvad Lund, a software engineer based in Frederiksberg, Denmark. I hold a Master's Degree in Computer Science and engineering from the Technical University of Denmark (DTU). I have three years of experience in the software industry and have primarily worked as a full-stack developer.
+I am Troels Elsvad Lund, a software engineer based in Frederiksberg, Denmark. I hold a Master's Degree in Computer Science and engineering from the Technical University of Denmark (DTU). My experience in the software industry has primarily been as a full-stack developer.
 
 My fascination with IT began early in life — at the age of 11, I started developing websites, and over the years, this passion for technology and software grew stronger, ultimately leading me to pursue it as a career.
 
