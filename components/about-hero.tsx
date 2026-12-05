@@ -6,6 +6,7 @@ import * as Cronitor from '@cronitorio/cronitor-rum';
 import PostBody from './post-body';
 import localImageLoader from '../services/image-loader-service';
 import SocialLinks from './social-links';
+import ExperienceYears from './experience-years';
 
 type AboutHeroProps = {
   content: string;
@@ -14,7 +15,7 @@ type AboutHeroProps = {
 const highlights = [
   {
     label: 'Experience',
-    value: '3+ yrs',
+    value: <ExperienceYears />,
     detail: 'Full-stack development in C#/.NET & React, TypeScript.',
   },
   {
