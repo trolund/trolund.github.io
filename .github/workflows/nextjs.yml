@@ -83,7 +83,7 @@ jobs:
       - name: create optimized images
         run: ${{ steps.detect-package-manager.outputs.runner }} node scripts/optimize-images.js
       - name: Build with Next.js
-        run: ${{ steps.detect-package-manager.outputs.runner }} next build
+        run: ${{ steps.detect-package-manager.outputs.manager }} run build
         env:
           NEXT_PUBLIC_CRONITORIO_CLIENT_KEY: ${{ secrets.NEXT_PUBLIC_CRONITORIO_CLIENT_KEY }}
       - name: Inject CSP into exported HTML

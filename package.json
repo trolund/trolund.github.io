@@ -7,23 +7,24 @@
   "scripts": {
     "dev": "next dev",
     "scan": "next dev & npx react-scan@latest localhost:3000",
-    "build": "next build",
+    "build": "npm run typecheck && next build",
     "csp:inject": "node scripts/inject-csp.js out",
     "start": "npx serve@latest out",
     "find:unused": "knip",
     "prepare": "husky",
     "test": "jest --runInBand",
     "format": "prettier --write \"**/*.{js,ts,tsx}\"",
-    "lint": "NODE_OPTIONS=--require=./scripts/use-typescript6-for-eslint.cjs eslint --cache . --max-warnings=0",
-    "lint:fix": "NODE_OPTIONS=--require=./scripts/use-typescript6-for-eslint.cjs eslint --cache . --fix --max-warnings=0",
+    "lint": "eslint --cache . --max-warnings=0",
+    "lint:fix": "eslint --cache . --fix --max-warnings=0",
     "format:lint": "npm run lint:fix && npm run format",
     "optimize-images": "node scripts/optimize-images.js",
     "remove:optimize-images": "node scripts/remove-optimized-images.js",
-    "remove:unused": "knip --fix"
+    "remove:unused": "knip --fix",
+    "typecheck": "node ./node_modules/@typescript/native/lib/tsc.js --noEmit"
   },
   "prepare": "husky || true",
   "lint-staged": {
-    "*.{js,jsx,ts,tsx}": "NODE_OPTIONS=--require=./scripts/use-typescript6-for-eslint.cjs eslint --cache --fix --max-warnings=0"
+    "*.{js,jsx,ts,tsx}": "eslint --cache --fix --max-warnings=0"
   },
   "dependencies": {
     "@cronitorio/cronitor-rum": "^0.4.1",
@@ -31,7 +32,7 @@
     "clsx": "^2.1.1",
     "date-fns": "4.4.0",
     "gray-matter": "4.0.3",
-    "next": "~16.4.5",
+    "next": "^16.5.0",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -58,10 +59,10 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/react-syntax-highlighter": "^15.5.13",
-    "@typescript/typescript6": "^6.0.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
     "babel-plugin-react-compiler": "latest",
     "eslint": "^9.39.5",
-    "eslint-config-next": "~16.4.5",
+    "eslint-config-next": "^16.5.0",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -74,7 +75,7 @@
     "react-scan": "^0.5.7",
     "sharp": "^0.35.5",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2"
+    "typescript": "~6.0.3"
   },
   "overrides": {
     "cross-spawn": "^7.1.1",
