@@ -31,7 +31,7 @@
     "clsx": "^2.1.1",
     "date-fns": "4.4.0",
     "gray-matter": "4.0.3",
-    "next": "^16.4.3",
+    "next": "~16.4.5",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -61,7 +61,7 @@
     "@typescript/typescript6": "^6.0.2",
     "babel-plugin-react-compiler": "latest",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.4.3",
+    "eslint-config-next": "~16.4.5",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -77,8 +77,13 @@
     "typescript": "^7.0.2"
   },
   "overrides": {
+    "cross-spawn": "^7.1.1",
+    "glob": "^14.0.6",
     "js-yaml": "^3.15.2",
+    "katex": "0.18.2",
+    "minimatch@>=7 <11.0.8": "^11.0.8",
     "postcss": "^8.5.32",
+    "postcss-selector-parser@<6.1.5": "^6.1.5",
     "sharp": "^0.35.5",
     "uuid": "^11.1.1"
   },
