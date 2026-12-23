@@ -1,20 +1,16 @@
 'use client';
 
-import { ChangeEvent, useEffect, useState } from 'react';
-import { useMemo } from 'react';
+import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import { MdArrowDownward } from 'react-icons/md';
 import { useDebouncedTransitionValue } from '../hooks/useDebouncedTransitionValue';
 import { useLazyScroll } from '../hooks/useLazyScroll';
 import { cn } from '../lib/utils';
 import { SearchInput } from './search-input';
-import {
-  INITIAL_VISIBLE_PROJECTS,
-  PROJECTS_EMPTY_STATE_ID,
-  PROJECTS_GRID_ID,
-} from './projects-constants';
+import { type Collection, INITIAL_VISIBLE_PROJECTS, PROJECTS_GRID_ID } from './projects-constants';
 
 interface ProjectsControlsProps {
   searchIndex: string[];
+  collection: Collection;
 }
 
 const getProjectCards = (): HTMLElement[] => {
@@ -24,7 +20,7 @@ const getProjectCards = (): HTMLElement[] => {
   return Array.from(grid.querySelectorAll<HTMLElement>('[data-project-card]'));
 };
 
-export default function ProjectsControls({ searchIndex }: ProjectsControlsProps) {
+export default function ProjectsControls({ searchIndex, collection }: ProjectsControlsProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_PROJECTS);
   const debouncedSearchTerm = useDebouncedTransitionValue(searchTerm, 300);
@@ -45,8 +41,6 @@ export default function ProjectsControls({ searchIndex }: ProjectsControlsProps)
     setVisibleCount((prev) => Math.min(prev + INITIAL_VISIBLE_PROJECTS, matchedCount));
   };
 
-  const [scrollProgress, isLoading] = useLazyScroll(loadMore, matchedCount, visibleCount);
-
   useEffect(() => {
     const cards = getProjectCards();
     const visibleIndexes = new Set(matchedIndexes.slice(0, visibleCount));
@@ -54,12 +48,14 @@ export default function ProjectsControls({ searchIndex }: ProjectsControlsProps)
     cards.forEach((card, index) => {
       card.hidden = !visibleIndexes.has(index);
     });
+  }, [matchedIndexes, visibleCount]);
 
-    const emptyState = document.getElementById(PROJECTS_EMPTY_STATE_ID);
-    if (emptyState) {
-      emptyState.hidden = matchedCount !== 0;
-    }
-  }, [matchedCount, matchedIndexes, visibleCount]);
+  // Measure the footer only after the filtered cards have changed the grid height.
+  const [scrollProgress, isLoading] = useLazyScroll(
+    loadMore,
+    matchedCount,
+    Math.min(visibleCount, matchedCount),
+  );
 
   const shouldShowScrollLabel = scrollProgress > 0 && visibleCount < matchedCount;
   const canLoadMore = visibleCount < matchedCount;
@@ -71,9 +67,18 @@ export default function ProjectsControls({ searchIndex }: ProjectsControlsProps)
 
   return (
     <>
-      <div className="w-full max-w-3xl">
-        <SearchInput searchTerm={searchTerm} onSearchTermChange={onSearchTermChange} />
-      </div>
+      <search className="w-full max-w-3xl">
+        <SearchInput
+          label={collection === 'posts' ? 'Search older posts' : 'Search projects'}
+          searchTerm={searchTerm}
+          onSearchTermChange={onSearchTermChange}
+        />
+        <p role="status" className={matchedCount ? 'sr-only' : 'mt-8 text-center'}>
+          {matchedCount === 0
+            ? `No ${collection} match that search.`
+            : `${matchedCount} ${matchedCount === 1 ? 'result' : 'results'}`}
+        </p>
+      </search>
       <div
         className={cn(
           'col-span-full flex items-center justify-center transition-opacity duration-300',
@@ -87,7 +92,7 @@ export default function ProjectsControls({ searchIndex }: ProjectsControlsProps)
             onClick={loadMore}
             disabled={!canLoadMore}
           >
-            Load more projects
+            Load more {collection}
           </button>
           <div
             aria-live="polite"

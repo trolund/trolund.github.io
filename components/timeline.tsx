@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn, cardClass } from '@/lib/utils';
 import styles from './timeline.module.css';
 
@@ -40,7 +40,21 @@ const categoryLabel: Record<TimelineCategory, string> = {
 };
 
 export default function Timeline({ children }: TimelineProps) {
-  return <ol className="m-0 flex list-none flex-col gap-4 p-0">{children}</ol>;
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (window.CSS?.supports?.('animation-delay: calc(sibling-index() * 1ms)')) return;
+
+    list.current?.querySelectorAll<HTMLElement>(':scope > li').forEach((item, index) => {
+      item.style.setProperty('--index', String(index + 1));
+    });
+  }, [children]);
+
+  return (
+    <ol ref={list} className="m-0 flex list-none flex-col gap-4 p-0">
+      {children}
+    </ol>
+  );
 }
 
 export function TimelineItem({

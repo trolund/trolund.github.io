@@ -138,9 +138,9 @@ function NavLink({ item, isActive, mobile = false }: NavLinkProps) {
           isActive ? { viewTransitionName: mobile ? 'nav-active-mobile' : 'nav-active' } : undefined
         }
         className={cn(
-          'nav-pill relative rounded-full font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-black/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-hidden dark:focus-visible:ring-white/25 dark:focus-visible:ring-offset-zinc-950',
+          'nav-pill focus-visible:outline-content-text relative rounded-full font-semibold uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2',
           mobile
-            ? 'block w-full px-2 py-2 text-center text-[0.65rem] leading-tight tracking-[0.12em]'
+            ? 'flex min-h-11 w-full items-center justify-center px-1 text-center text-[0.65rem] leading-tight tracking-[0.12em]'
             : 'inline-flex h-9 min-w-28 items-center justify-center text-[0.82rem] tracking-[0.12em]',
           isActive
             ? 'bg-content-text text-text'
@@ -201,13 +201,13 @@ const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
       {spacing && <div className="mb-5 hidden h-16 md:block" />}
 
       {/* Desktop nav */}
-      <div className="text-content-text fixed top-0 z-40 w-full">
+      <div className="text-content-text pointer-events-none fixed top-0 z-40 hidden w-full md:block">
         <div className="mx-auto flex h-[74px] max-w-6xl items-center justify-end px-3 md:justify-center">
           <nav
             aria-label="Primary"
             style={{ viewTransitionName: 'site-nav' }}
             className={cn(
-              'nav-shell hidden items-center gap-1.5 rounded-full px-2 py-2 md:flex',
+              'nav-shell pointer-events-auto flex items-center gap-1.5 rounded-full px-2 py-2',
               !noBackground && 'border-border-color shadow-custom border',
               shouldUseSolidShell && 'nav-shell-solid',
             )}
@@ -229,15 +229,11 @@ const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
 
       {/* Mobile bottom tab bar */}
       <div
-        style={
-          {
-            bottom: isMobileHidden ? 'calc(-6rem - env(safe-area-inset-bottom))' : '1rem',
-            paddingBottom: 'env(safe-area-inset-bottom)',
-          } as React.CSSProperties
-        }
         className={cn(
-          'fixed right-0 left-0 z-50 mx-auto w-[min(98vw,680px)] transition-[bottom] duration-300 md:hidden',
-          isMobileHidden ? 'pointer-events-none' : '',
+          'fixed right-0 left-0 z-50 mx-auto w-[min(98vw,680px)] pb-[env(safe-area-inset-bottom)] transition-[bottom] duration-300 focus-within:transition-none motion-reduce:transition-none md:hidden',
+          isMobileHidden
+            ? 'pointer-events-none bottom-[calc(-8rem-env(safe-area-inset-bottom))] focus-within:pointer-events-auto focus-within:bottom-4'
+            : 'bottom-4',
         )}
       >
         <div className="relative rounded-full">
@@ -255,7 +251,7 @@ const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
             aria-label="Primary mobile"
             style={{ viewTransitionName: 'site-nav-mobile' } as React.CSSProperties}
             className={cn(
-              'nav-shell flex items-center gap-2 rounded-full px-2 py-2',
+              'nav-shell flex items-center gap-2 rounded-full px-2 py-1',
               'border-border-color shadow-custom border',
               shouldUseSolidShell && 'nav-shell-solid',
             )}

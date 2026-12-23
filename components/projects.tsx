@@ -1,14 +1,11 @@
 import { BlogPost } from '../types/blogPost';
 import ProjectItem from './project-item';
 import ProjectsControls from './projects-controls';
-import {
-  INITIAL_VISIBLE_PROJECTS,
-  PROJECTS_EMPTY_STATE_ID,
-  PROJECTS_GRID_ID,
-} from './projects-constants';
+import { type Collection, INITIAL_VISIBLE_PROJECTS, PROJECTS_GRID_ID } from './projects-constants';
 
 interface ProjectsViewProps {
   posts: BlogPost[];
+  collection?: Collection;
 }
 
 const getSearchContent = (post: BlogPost): string => {
@@ -18,13 +15,13 @@ const getSearchContent = (post: BlogPost): string => {
     .toLowerCase();
 };
 
-export default function ProjectsView({ posts }: ProjectsViewProps) {
+export default function ProjectsView({ posts, collection = 'projects' }: ProjectsViewProps) {
   const searchIndex = posts.map((post) => getSearchContent(post));
 
   return (
     <section className="pb-20">
       <div className="flex flex-col items-center justify-center gap-8">
-        <ProjectsControls searchIndex={searchIndex} />
+        <ProjectsControls searchIndex={searchIndex} collection={collection} />
         <div
           id={PROJECTS_GRID_ID}
           className="grid w-full max-w-6xl grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3"
@@ -50,9 +47,6 @@ export default function ProjectsView({ posts }: ProjectsViewProps) {
               />
             </div>
           ))}
-          <div id={PROJECTS_EMPTY_STATE_ID} className="col-span-full text-center" hidden={true}>
-            <p className="text-gray-500 dark:text-gray-400">No projects match that search.</p>
-          </div>
         </div>
       </div>
     </section>

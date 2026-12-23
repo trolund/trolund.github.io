@@ -49,7 +49,7 @@ export default async function BlogPage() {
         )}
         <div className="h-10" aria-hidden="true" />
         <SubPostTitle>Older posts</SubPostTitle>
-        {morePosts.length > 0 && <ProjectsView posts={morePosts} />}
+        {morePosts.length > 0 && <ProjectsView posts={morePosts} collection="posts" />}
       </Container>
     </ContainedPage>
   );

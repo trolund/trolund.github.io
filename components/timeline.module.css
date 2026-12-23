@@ -3,21 +3,14 @@
   opacity: 0;
   transform: translateY(14px);
   animation: fadeSlide 0.5s ease forwards;
-  animation-delay: calc(var(--index, 0) * 90ms);
+  animation-delay: calc((var(--index, 1) - 1) * 90ms);
 }
 
-.timelineItem:nth-child(1)  { --index: 0; }
-.timelineItem:nth-child(2)  { --index: 1; }
-.timelineItem:nth-child(3)  { --index: 2; }
-.timelineItem:nth-child(4)  { --index: 3; }
-.timelineItem:nth-child(5)  { --index: 4; }
-.timelineItem:nth-child(6)  { --index: 5; }
-.timelineItem:nth-child(7)  { --index: 6; }
-.timelineItem:nth-child(8)  { --index: 7; }
-.timelineItem:nth-child(9)  { --index: 8; }
-.timelineItem:nth-child(10) { --index: 9; }
-.timelineItem:nth-child(11) { --index: 10; }
-.timelineItem:nth-child(12) { --index: 11; }
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+  .timelineItem {
+    --index: sibling-index();
+  }
+}
 
 @keyframes fadeSlide {
   to { opacity: 1; transform: translateY(0); }
