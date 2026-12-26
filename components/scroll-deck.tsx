@@ -11,7 +11,7 @@ import {
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 
 type Destination = { id: string; label: string };
-export type DeckCard = Destination & { content: ReactNode; alias?: string };
+type DeckCard = Destination & { content: ReactNode; alias?: string };
 
 type ScrollDeckProps = {
   label: string;
