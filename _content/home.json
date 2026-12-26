@@ -1,0 +1,26 @@
+{
+  "work": {
+    "title": "I build software for airport operations at Copenhagen Optimization.",
+    "description": "I work across the stack, with a particular interest in .NET, React and how systems behave under load."
+  },
+  "projects": [
+    {
+      "slug": "master-thesis",
+      "icon": "cube",
+      "title": "HyggeWasm",
+      "description": "A compiler and debugger for WebAssembly."
+    },
+    {
+      "slug": "blog-particle-sandbox",
+      "icon": "waves",
+      "title": "Particle sandbox",
+      "description": "Sand, water and pipes on a grid."
+    },
+    {
+      "slug": "lock-note",
+      "icon": "lock",
+      "title": "Lock Note",
+      "description": "Private notes that disappear after one read."
+    }
+  ]
+}

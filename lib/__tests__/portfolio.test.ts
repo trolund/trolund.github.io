@@ -2,6 +2,15 @@ import { getPublishedEntries } from '../api';
 import { projectTechnologies } from '../project-filters';
 import { readingMinutes, relatedEntries } from '../reading';
 import sitemap from '../../app/sitemap';
+import home from '../../_content/home.json';
+
+test('homepage selections link to distinct published projects', async () => {
+  const entries = await getPublishedEntries(['slug', 'tags']);
+  const projects = entries.filter((entry) => entry.tags?.includes('project'));
+  const slugs = home.projects.map((project) => project.slug);
+  expect(new Set(slugs).size).toBe(slugs.length);
+  expect(projects.map((project) => project.slug)).toEqual(expect.arrayContaining(slugs));
+});
 
 test('the sitemap includes all published entries and excludes drafts', async () => {
   const entries = await getPublishedEntries(['slug']);

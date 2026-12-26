@@ -42,7 +42,7 @@ export default function ProjectItem({
     <article className="scroll-reveal border-border-color hover:shadow-custom-low group relative overflow-hidden rounded-[28px] border bg-(--bg) transition-[transform,translate,box-shadow] duration-300 hover:-translate-y-1">
       <div className="flex h-full flex-col">
         <div
-          className="relative aspect-21/9 w-full overflow-hidden rounded-t-[28px] bg-(--bg-color)"
+          className="project-cover relative aspect-21/9 w-full overflow-hidden rounded-t-[28px] bg-(--bg-color)"
           style={{ viewTransitionName: `cover-${slug}` }}
         >
           <Image

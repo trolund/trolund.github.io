@@ -5,27 +5,36 @@ import menuItems from '../../constants/menu';
 import LinkTransition from '../link-transition';
 import { cn } from '../../lib/utils';
 import SocialLinks from '../social-links';
+import { contact } from '@/constants/contact';
+
+function ContactDetails() {
+  return (
+    <>
+      <ul className={styles.contactList}>
+        <li className={styles.contactItem}>
+          <MdPhone size={18} aria-hidden />
+          <span>{contact.phone}</span>
+        </li>
+        <li className={styles.contactItem}>
+          <MdMail size={18} aria-hidden />
+          <span>{contact.email}</span>
+        </li>
+        <li className={styles.note}>You are always welcome to send me an email.</li>
+      </ul>
+      <SocialLinks />
+    </>
+  );
+}
 
 export default function Footer() {
   return (
-    <footer id="footer" className={cn('z-45', styles.footer)}>
+    <footer id="footer" tabIndex={-1} className={cn('z-45', styles.footer)}>
       <Container>
         <div className={styles.inner}>
           <div className={styles.section}>
             <div className={styles.title}>Contact</div>
             <div className={styles.divider} />
-            <ul className={styles.contactList}>
-              <li className={styles.contactItem}>
-                <MdPhone size={18} />
-                <span>+45 29 45 66 60</span>
-              </li>
-              <li className={styles.contactItem}>
-                <MdMail size={18} />
-                <span>Trolund@gmail.com</span>
-              </li>
-              <li className={styles.note}>You are always welcome to send me an email.</li>
-            </ul>
-            <SocialLinks />
+            <ContactDetails />
           </div>
           <div className={styles.section}>
             <div className={styles.title}>Site map</div>

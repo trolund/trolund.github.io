@@ -17,6 +17,10 @@ My Personal portfolio website including a statically generated blog using Markdo
 
 ## Static content
 
-All blog posts and projects are stored in `/_posts` as Markdown files with front matter support. All text for other pages are in `/_content`.
+All blog posts and projects are stored in `/_posts` as Markdown files with front matter support. Other page content lives in `/_content`.
+
+Edit [home.json](_content/home.json) to update the homepage work text or reorder the selected projects. Each project’s `slug` is its filename in `_posts` without `.md`. The two most recent published blog posts appear automatically. The homepage shares [contact details](constants/contact.ts) with the site footer.
+
+Each selected project can set an optional `icon`. Choose `cube`, `waves`, `lock`, `game`, `web`, `terminal` or `code`. Missing or unrecognized names use `code`.
 
 See more about static export at [the Next.js documentation](https://nextjs.org/docs/app/guides/static-exports).

@@ -369,6 +369,7 @@ export default async function AboutPage() {
       <Container>
         <SubPostTitle id="experience-education">Experience &amp; Education</SubPostTitle>
         <Timeline>
+          <TimelineDivider label="Experience" category="experience" />
           <TimelineItem
             id="exp-copopt"
             category="experience"

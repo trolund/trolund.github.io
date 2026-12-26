@@ -1,56 +1,57 @@
-/* ─ Reset UA popover defaults */
 .panel {
-  padding: 0;
-
-  /* ─ Anchor positioning: shared */
+  position: fixed;
   inset: auto;
-  margin: 0;
-  position-try-fallbacks: flip-block, flip-inline;
-
-  /* ─ Entry/exit animation */
-  opacity: 0;
-  transform: translateY(-4px);
-  transition:
-    opacity 150ms ease,
-    transform 150ms ease,
-    overlay 150ms ease allow-discrete,
-    display 150ms ease allow-discrete;
+  margin: 0 !important;
+  padding: 0;
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  right: 1rem;
+  --offset: 4px;
 }
 
-/* Bottom placement (desktop): panel appears below trigger, right-aligned */
-.panelBottom {
-  position-anchor: --theme-popover-desktop;
-  position-area: block-end span-inline-start;
-  /* !important: Tailwind v4 Preflight's universal `*{margin:0}` reset is compiled with a
-     boosted specificity that otherwise beats plain CSS Module rules. */
-  margin-block-start: 0.75rem !important;
+@media (width >= 48rem) {
+  .panel {
+    bottom: auto;
+    top: 4.75rem;
+    right: calc(50% - 14rem);
+    --offset: -4px;
+  }
 }
 
-/* Top placement (mobile): panel appears above trigger, right-aligned */
-.panelTop {
-  position-anchor: --theme-popover-mobile;
-  position-area: block-start span-inline-start;
-  margin-block-end: 0.5rem !important;
-  transform: translateY(4px);
+/* The popover trigger is its implicit anchor. */
+@supports (position-area: block-start span-inline-start) {
+  .panel {
+    inset: auto;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline;
+    margin-block: 0.875rem !important;
+  }
+
+  @media (width >= 48rem) {
+    .panel {
+      position-area: block-end span-inline-start;
+    }
+  }
 }
 
-/* ─ Open state — :is() combines native pseudo-class with polyfill class */
-.panel:is(:popover-open, .\:popover-open) {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* ─ Entry starting point (@starting-style prevents flash-of-open) */
-@starting-style {
-  .panel:popover-open {
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
     opacity: 0;
-    transform: translateY(-4px);
+    translate: 0 var(--offset);
+    transition: opacity 150ms ease, translate 150ms ease, overlay 150ms, display 150ms;
+    transition-behavior: allow-discrete;
   }
-  .panelTop:popover-open {
-    transform: translateY(4px);
+
+  .panel:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0;
+  }
+
+  @starting-style {
+    .panel:popover-open {
+      opacity: 0;
+      translate: 0 var(--offset);
+    }
   }
 }
-
-/* ─ Per-instance anchor names (unique to avoid desktop/mobile collision) */
-.triggerDesktop { anchor-name: --theme-popover-desktop; }
-.triggerMobile  { anchor-name: --theme-popover-mobile; }

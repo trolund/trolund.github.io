@@ -1,6 +1,6 @@
 'use client';
 
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { MdExpandMore, MdGridView } from 'react-icons/md';
 import Ship from './ship';
 import { featuredTechnologies } from '@/lib/project-filters';
@@ -17,12 +17,47 @@ interface ProjectsControlsProps {
   children?: ReactNode;
 }
 
-const getProjectCards = (): HTMLElement[] => {
-  const grid = document.getElementById(PROJECTS_GRID_ID);
-  if (!grid) return [];
-
-  return Array.from(grid.querySelectorAll<HTMLElement>('[data-project-card]'));
+type ProjectGrid = HTMLElement & {
+  startViewTransition?: (update: () => void) => ViewTransition;
 };
+
+function useFilterToolbar() {
+  const toolbar = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const group = toolbar.current;
+    if (!group || 'focusGroup' in HTMLElement.prototype) return;
+
+    const buttons = Array.from(group.querySelectorAll('button'));
+    const setTabStop = (active: EventTarget | null) => {
+      buttons.forEach((button) => (button.tabIndex = button === active ? 0 : -1));
+    };
+    const onFocus = (event: FocusEvent) => setTabStop(event.target);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const index = buttons.indexOf(event.target as HTMLButtonElement);
+      const step = getComputedStyle(group).direction === 'rtl' ? -1 : 1;
+      const targets: Record<string, number> = {
+        ArrowLeft: index - step,
+        ArrowRight: index + step,
+        Home: 0,
+        End: buttons.length - 1,
+      };
+      if (!Object.hasOwn(targets, event.key)) return;
+      event.preventDefault();
+      buttons[(targets[event.key] + buttons.length) % buttons.length].focus();
+    };
+    setTabStop(buttons[0]);
+    group.addEventListener('focusin', onFocus);
+    group.addEventListener('keydown', onKey);
+    return () => {
+      group.removeEventListener('focusin', onFocus);
+      group.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return toolbar;
+}
 
 export default function ProjectsControls({
   searchIndex,
@@ -30,6 +65,7 @@ export default function ProjectsControls({
   technologies,
   children,
 }: ProjectsControlsProps) {
+  const toolbar = useFilterToolbar();
   const available = useMemo(() => [...new Set(technologies?.flat())].sort(), [technologies]);
   const featured = featuredTechnologies.filter((tech) => available.includes(tech));
   const others = available.filter((tech) => !featured.includes(tech));
@@ -81,17 +117,43 @@ export default function ProjectsControls({
     setVisibleCount((prev) => Math.min(prev + INITIAL_VISIBLE_PROJECTS, matchedCount));
   };
 
+  const previousMatches = useRef(matchedIndexes);
+  const [displayedMatches, setDisplayedMatches] = useState(matchedIndexes);
   useEffect(() => {
-    const cards = getProjectCards();
+    const grid: ProjectGrid | null = document.getElementById(PROJECTS_GRID_ID);
+    if (!grid) return;
+    const filtering = collection === 'projects' && previousMatches.current !== matchedIndexes;
+    previousMatches.current = matchedIndexes;
     const visibleIndexes = new Set(matchedIndexes.slice(0, visibleCount));
+    let cancelled = false;
+    const update = () => {
+      if (cancelled) return;
+      grid.querySelectorAll<HTMLElement>('[data-project-card]').forEach((card, index) => {
+        card.hidden = !visibleIndexes.has(index);
+      });
+      setDisplayedMatches(matchedIndexes);
+    };
+    if (filtering) grid.dataset.filtered = '';
+    if (
+      !filtering ||
+      !grid.startViewTransition ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      update();
+      return;
+    }
+    const transition = grid.startViewTransition(update);
+    // A faster filter can skip the snapshot before the transition is ready.
+    void transition.ready.catch(() => {});
+    return () => {
+      cancelled = true;
+      transition.skipTransition();
+    };
+  }, [collection, matchedIndexes, visibleCount]);
 
-    cards.forEach((card, index) => {
-      card.hidden = !visibleIndexes.has(index);
-    });
-  }, [matchedIndexes, visibleCount]);
-
-  // Measure the footer only after the filtered cards have changed the grid height.
-  useLazyScroll(loadMore, matchedCount, Math.min(visibleCount, matchedCount));
+  // The outgoing grid may still be empty while the browser captures a snapshot.
+  const readyCount = displayedMatches === matchedIndexes ? matchedCount : 0;
+  useLazyScroll(loadMore, readyCount, Math.min(visibleCount, readyCount));
 
   return (
     <>
@@ -107,7 +169,14 @@ export default function ProjectsControls({
             aria-label="Filter by technology"
             className="mt-4 flex flex-col items-center justify-between gap-4 md:flex-row"
           >
-            <div className="flex flex-wrap justify-center gap-x-1.5 gap-y-1 md:justify-start lg:gap-x-2">
+            <div
+              ref={toolbar}
+              role="toolbar"
+              aria-label="Featured technologies"
+              aria-controls={PROJECTS_GRID_ID}
+              {...{ focusgroup: 'toolbar wrap' }}
+              className="technology-badges flex justify-center gap-x-1.5 gap-y-1 md:justify-start lg:gap-x-2"
+            >
               {['', ...featured].map((tech) => (
                 <button
                   type="button"

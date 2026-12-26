@@ -123,7 +123,7 @@ export function TechnologyBadges({ technologies }: { technologies?: string[] }) 
   const values = [...new Set(technologies?.filter(Boolean))];
   if (!values.length) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="technology-badges flex gap-2">
       {values.map((value) => (
         <Ship key={value} value={value} />
       ))}

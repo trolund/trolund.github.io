@@ -1,5 +1,7 @@
 .hero {
   position: relative;
+  -webkit-user-select: none;
+  user-select: none;
   min-height: 100dvh;
   display: flex;
   align-items: center;
@@ -27,6 +29,12 @@
   z-index: -2;
 }
 
+@supports (translate: random(-3%, 3%)) {
+  .hero::before {
+    translate: random(-3%, 3%) random(-3%, 3%);
+  }
+}
+
 .hero::after {
   content: '';
   position: absolute;
@@ -52,7 +60,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: fade-up 0.8s ease-out both;
   align-self: end;
 }
 
@@ -62,7 +69,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: fade-up 0.8s ease-out 0.1s both;
   align-self: start;
 }
 
@@ -121,7 +127,6 @@
   display: flex;
   justify-content: center;
   align-self: center;
-  animation: float-in 1s ease-out 0.2s both;
 }
 
 .deviceFrame {
@@ -154,25 +159,44 @@
   object-position: top;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .heroInner { --settle: cubic-bezier(0.25, 0.46, 0.3, 1); }
+  .copyHead h1 { --enter-at: 15ms; }
+  .lead { --enter-at: 30ms; }
+  .ctaRow { --enter-at: 45ms; }
+  .tags { --enter-at: 60ms; }
+  .socials { --enter-at: 75ms; }
+
+  .copyHead > *,
+  .lead,
+  .ctaRow > a,
+  .tags > span,
+  .socials > a {
+    animation: fade-up 400ms var(--settle) var(--enter-at, 0ms) backwards;
+    @supports (animation-delay: random(0ms, 12ms)) {
+      animation-delay: calc(var(--enter-at, 0ms) + random(0ms, 12ms));
+    }
+  }
+
+  .visual {
+    animation: float-in 500ms var(--settle) 80ms backwards;
+    animation-delay: random(80ms, 92ms);
+  }
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    rotate: random(-0.75deg, 0.75deg);
+    transform: translateY(9px);
   }
 }
 
 @keyframes float-in {
   from {
     opacity: 0;
-    transform: translateY(30px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    rotate: random(-1deg, 1deg);
+    transform: translateY(16px) scale(0.99);
   }
 }
 
@@ -215,12 +239,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .copyHead,
-  .copyBody,
-  .visual {
-    animation: none;
-  }
-
   .deviceFrame {
     will-change: auto;
     transform: none !important;

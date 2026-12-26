@@ -46,7 +46,12 @@ function FrontBanner() {
   }, [startLoop]);
 
   return (
-    <section className={styles.hero} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+    <section
+      className={styles.hero}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      onDragStart={(event) => event.preventDefault()}
+    >
       <div className={styles.heroInner}>
         <div className={styles.copyHead}>
           <p className={styles.eyebrow}>Engineering Portfolio</p>
@@ -100,7 +105,7 @@ function FrontBanner() {
               Performance, Concurrency &amp; Scale
             </span>
           </div>
-          <SocialLinks />
+          <SocialLinks className={styles.socials} />
         </div>
       </div>
     </section>

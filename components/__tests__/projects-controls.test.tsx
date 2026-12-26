@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderToString } from 'react-dom/server';
 import ProjectsControls from '../projects-controls';
@@ -42,6 +42,60 @@ function renderControls(
 
 describe('ProjectsControls', () => {
   afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('moves focus around the badge toolbar without filtering until activation', async () => {
+    const user = userEvent.setup();
+    renderControls('projects', ['Chess', 'Compiler', 'Server'], [['React'], ['F#'], ['.NET']]);
+    const all = screen.getByRole('button', { name: 'All' });
+    const react = screen.getByRole('button', { name: 'React' });
+    all.focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(react).toHaveFocus();
+    expect(all).toHaveAttribute('aria-pressed', 'true');
+    await user.keyboard('{ArrowRight}');
+    expect(all).toHaveFocus();
+    await user.keyboard('{End}{Enter}');
+    expect(react).toHaveAttribute('aria-pressed', 'true');
+    await user.tab();
+    expect(screen.getByRole('combobox')).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(react).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(all).toHaveFocus();
+  });
+
+  test('a superseded grid transition cannot overwrite the latest filter', async () => {
+    const user = userEvent.setup();
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+    renderControls('projects', ['Chess', 'Server'], [['React'], ['.NET']]);
+    const grid = document.getElementById(PROJECTS_GRID_ID)!;
+    const callbacks: (() => void)[] = [];
+    const skipTransition = jest.fn();
+    Object.assign(grid, {
+      startViewTransition: (update: () => void) => {
+        callbacks.push(update);
+        return { skipTransition, ready: Promise.resolve() };
+      },
+    });
+    try {
+      await user.click(screen.getByRole('button', { name: 'React' }));
+      await user.click(screen.getByRole('button', { name: '.NET' }));
+      expect(skipTransition).toHaveBeenCalledTimes(1);
+      act(() => {
+        callbacks[1]();
+        callbacks[0]();
+      });
+      expect(screen.getByText('Server')).toBeVisible();
+      expect(screen.getByText('Chess')).not.toBeVisible();
+      window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+      await user.click(screen.getByRole('button', { name: 'All' }));
+      expect(callbacks).toHaveLength(2);
+      expect(screen.getByText('Chess')).toBeVisible();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 
   test('switches between the technology dropdown and a featured badge', async () => {
     const user = userEvent.setup();
@@ -108,8 +162,21 @@ describe('ProjectsControls', () => {
     const search = screen.getByRole('searchbox');
     await user.type(search, 'xyz');
     expect(await screen.findByText('No projects match that search.')).toBeVisible();
-    await user.clear(search);
-    await waitFor(() => expect(screen.getByText(titles[0])).toBeVisible());
-    expect(screen.getByText(titles[INITIAL_VISIBLE_PROJECTS])).not.toBeVisible();
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn().mockReturnValue({ matches: false });
+    const grid = document.getElementById(PROJECTS_GRID_ID)!;
+    const startViewTransition = jest.fn((update: () => void) => ({
+      ready: Promise.resolve().then(update),
+      skipTransition: jest.fn(),
+    }));
+    Object.assign(grid, { startViewTransition });
+    try {
+      await user.clear(search);
+      await waitFor(() => expect(screen.getByText(titles[0])).toBeVisible());
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+      expect(screen.getByText(titles[INITIAL_VISIBLE_PROJECTS])).not.toBeVisible();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
   });
 });

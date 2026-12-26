@@ -61,6 +61,25 @@ describe('TimelineItem', () => {
     expect(card).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('keeps the diploma link separate from the course disclosure', async () => {
+    const user = userEvent.setup();
+    render(
+      <TimelineItem
+        {...baseProps}
+        category="education"
+        detailsTable={<a href="#certifications">View diploma</a>}
+      />,
+    );
+    const button = screen.getByRole('button', { name: /View courses/ });
+    const details = document.getElementById(button.getAttribute('aria-controls')!);
+    expect(details).toHaveAttribute('inert');
+    await user.click(button);
+    expect(details).not.toHaveAttribute('inert');
+    expect(button).toHaveAccessibleName(/Hide courses/);
+    await user.click(screen.getByRole('link', { name: 'View diploma' }));
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('toggles expanded on Enter key', async () => {
     const user = userEvent.setup();
     render(<TimelineItem {...baseProps} detailsTable={<span>Course list</span>} />);
