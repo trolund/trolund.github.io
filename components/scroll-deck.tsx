@@ -7,12 +7,10 @@ import {
   type CSSProperties,
   type MouseEvent,
   type ReactNode,
-  type TouchEvent,
 } from 'react';
 import { LuArrowLeft, LuArrowRight } from 'react-icons/lu';
 
 type Destination = { id: string; label: string };
-type Swipe = { x: number; y: number; card: HTMLElement };
 export type DeckCard = Destination & { content: ReactNode; alias?: string };
 
 type ScrollDeckProps = {
@@ -72,66 +70,11 @@ function isInView(section: HTMLElement | null) {
 export default function ScrollDeck({ label, cards, intro }: ScrollDeckProps) {
   const count = cards.length;
   const story = useRef<HTMLElement>(null);
-  const swipeStart = useRef<Swipe | null>(null);
   const [pinned, setPinned] = useState(false);
   const [activeStop, setActiveStop] = useState(-1);
   const current = Math.max(0, Math.min(count - 1, activeStop));
   const previous = cards[(current + count - 1) % count];
   const next = cards[(current + 1) % count];
-
-  function resetSwipe(committed = false) {
-    const start = swipeStart.current;
-    swipeStart.current = null;
-    if (!start) return;
-    // Let the scroll-driven deal pick up the offset before easing it away.
-    if (committed && start.card.dataset.swipe === 'dragging') start.card.dataset.swipe = 'released';
-    else delete start.card.dataset.swipe;
-    start.card.style.removeProperty('--deck-drag');
-  }
-
-  function startSwipe(event: TouchEvent<HTMLDivElement>) {
-    resetSwipe();
-    if (
-      !pinned ||
-      event.touches.length !== 1 ||
-      isEditing(event.target) ||
-      !isInView(story.current)
-    )
-      return;
-    const { clientX: x, clientY: y } = event.touches[0];
-    // Reserve the screen edges for browser history gestures.
-    if (x < 24 || x > window.innerWidth - 24) return;
-    const card = event.currentTarget.children[current];
-    if (card instanceof HTMLElement) swipeStart.current = { x, y, card };
-  }
-
-  function moveSwipe(event: TouchEvent) {
-    const start = swipeStart.current;
-    if (!start) return;
-    if (!pinned || event.touches.length !== 1 || start.card.inert) return resetSwipe();
-    const dx = event.touches[0].clientX - start.x;
-    const dy = event.touches[0].clientY - start.y;
-    if (start.card.dataset.swipe !== 'dragging') {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
-      if (Math.abs(dx) < Math.abs(dy) * 1.5) return resetSwipe();
-      start.card.dataset.swipe = 'dragging';
-    }
-    // Follow the finger directly at first, then resist longer pulls.
-    start.card.style.setProperty('--deck-drag', String(Math.tanh(dx / 140)));
-  }
-
-  function endSwipe(event: TouchEvent) {
-    const start = swipeStart.current;
-    if (!start || !pinned || event.touches.length || event.changedTouches.length !== 1)
-      return resetSwipe();
-    const { clientX, clientY } = event.changedTouches[0];
-    const dx = clientX - start.x;
-    const dy = clientY - start.y;
-    // Only deliberate horizontal gestures should override the usual vertical reading order.
-    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return resetSwipe();
-    resetSwipe(true);
-    navigateTo(dx < 0 ? next.id : previous.id);
-  }
 
   useEffect(() => {
     const section = story.current;
@@ -341,18 +284,7 @@ export default function ScrollDeck({ label, cards, intro }: ScrollDeckProps) {
             </div>
           </nav>
         )}
-        <div
-          className="deck-track"
-          onTouchStart={startSwipe}
-          onTouchMove={moveSwipe}
-          onTouchEnd={endSwipe}
-          onTouchCancel={() => resetSwipe()}
-          onTransitionEnd={(event) => {
-            if (event.propertyName === '--deck-drag' && event.target instanceof HTMLElement) {
-              delete event.target.dataset.swipe;
-            }
-          }}
-        >
+        <div className="deck-track">
           {cards.map(({ id, label, content, alias }, index) => (
             <div
               key={id}

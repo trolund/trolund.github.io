@@ -116,75 +116,21 @@ test('arrow shortcuts only act within the pinned deck and respect editing and br
   expect(window.location.hash).toBe('#contact');
 });
 
-test('horizontal swipes on the pinned stack use the same destinations as the arrows', () => {
+test('horizontal touch gestures leave the active card and URL unchanged', () => {
+  window.history.replaceState(null, '', '/#work');
   const section = renderCarousel();
   jest.spyOn(section, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 2400));
   const panel = screen.getByText('Current work');
   const start = { clientX: 180, clientY: 310 };
-  const finish = (clientX: number, clientY: number) =>
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [{ clientX, clientY }] });
 
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchMove(panel, { touches: [{ clientX: 80, clientY: 315 }] });
-  expect(Number(panel.style.getPropertyValue('--deck-drag'))).toBeLessThan(0);
-  expect(screen.getByText('Selected projects').style.getPropertyValue('--deck-drag')).toBe('');
-  expect(location.hash).toBe('');
-  finish(60, 321);
-  expect(panel.style.getPropertyValue('--deck-drag')).toBe('');
-  expect(location.hash).toBe('#projects');
-
-  fireEvent.touchStart(panel, { touches: [start] });
-  finish(290, 300);
-  expect(location.hash).toBe('#contact');
-});
-
-test('a short drag or cancellation returns the front card without navigating', () => {
-  const section = renderCarousel();
-  jest.spyOn(section, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 2400));
-  const panel = screen.getByText('Current work');
-  const start = { clientX: 100, clientY: 300 };
-  const end = { clientX: 132, clientY: 300 };
-  const offset = () => panel.style.getPropertyValue('--deck-drag');
-
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchMove(panel, { touches: [end] });
-  expect(Number(offset())).toBeGreaterThan(0);
-  fireEvent.touchEnd(panel, { touches: [], changedTouches: [end] });
-  expect(offset()).toBe('');
-
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchMove(panel, { touches: [{ clientX: 300, clientY: 300 }] });
-  expect(Number(offset())).toBeLessThan(1);
-  fireEvent.touchCancel(panel);
-  expect(offset()).toBe('');
-  expect(panel).not.toHaveAttribute('data-swipe');
-  expect(location.hash).toBe('');
-});
-
-test('taps, diagonal swipes, screen edges, pinch and cancelled touches leave navigation alone', () => {
-  const section = renderCarousel();
-  jest.spyOn(section, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 2400));
-  const panel = screen.getByText('Current work');
-  const start = { clientX: 180, clientY: 300 };
-  const end = { clientX: 310, clientY: 310 };
-  const finish = (point: typeof start) =>
-    fireEvent.touchEnd(panel, { touches: [], changedTouches: [point] });
-
-  fireEvent.touchStart(panel, { touches: [start] });
-  finish({ clientX: 185, clientY: 303 });
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchMove(panel, { touches: [{ clientX: 250, clientY: 210 }] });
-  expect(panel.style.getPropertyValue('--deck-drag')).toBe('');
-  finish({ clientX: 250, clientY: 210 });
-  fireEvent.touchStart(panel, { touches: [{ clientX: 12, clientY: 300 }] });
-  finish(end);
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchStart(panel, { touches: [start, end] });
-  finish(end);
-  fireEvent.touchStart(panel, { touches: [start] });
-  fireEvent.touchCancel(panel);
-  finish(end);
-  expect(location.hash).toBe('');
+  for (const clientX of [60, 300]) {
+    const end = { clientX, clientY: 315 };
+    fireEvent.touchStart(panel, { touches: [start] });
+    fireEvent.touchMove(panel, { touches: [end] });
+    fireEvent.touchEnd(panel, { touches: [], changedTouches: [end] });
+    expect(location.hash).toBe('#work');
+    expect(panel).not.toHaveAttribute('inert');
+  }
 });
 
 test('reduced motion keeps the sections in normal reading order', () => {

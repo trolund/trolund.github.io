@@ -509,35 +509,15 @@ body {
   margin-bottom: 1rem;
 }
 
-@property --deck-drag {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-
-/* Only the front position follows the finger. The scroll animation deals from there. */
 .scroll-deck[data-pinned] .deck-track {
+  --front: translate(0, 0) rotate(0deg) scale(1);
   --middle: translate(0, 1.4rem) rotate(0.7deg) scale(0.963);
   --back: translate(0, 2.85rem) rotate(-0.7deg) scale(0.925);
   --tail: var(--back);
   --tail-opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .scroll-deck[data-pinned] .deck-track > div:not([data-swipe='dragging']) {
-    transition: --deck-drag 200ms ease-out;
-  }
-
-  .scroll-deck[data-pinned] .deck-track > div[data-swipe='released'] {
-    transition-delay: 145ms;
-  }
-}
-
 .scroll-deck[data-pinned] .deck-track > div {
-  --deck-drag: 0;
-  --pull: calc(var(--deck-drag) * min(16vw, 84px));
-  --tilt: calc(var(--deck-drag) * -2deg);
-  --front: translate(var(--pull), 0) rotate(var(--tilt)) scale(1);
   grid-area: 1 / 1;
   animation-timeline: --chapters;
   animation-range: var(--ranges);
@@ -577,7 +557,7 @@ body {
   49% { z-index: 2; }
   50% { transform: translate(18%, 1%) rotate(-3deg) scale(0.975); }
   51% { z-index: 3; }
-  84% { transform: translate(calc(var(--pull) - 0.5%), -0.5%) rotate(calc(var(--tilt) + 0.25deg)) scale(1.003); }
+  84% { transform: translate(-0.5%, -0.5%) rotate(0.25deg) scale(1.003); }
   96%, 100% { transform: var(--front); z-index: 3; }
 }
 
