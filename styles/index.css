@@ -367,6 +367,23 @@ body {
   color-scheme: dark;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.home-page) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 4rem;
+  }
+
+  @media (width >= 48rem) {
+    html:has(.home-page) {
+      scroll-padding-top: 6rem;
+    }
+  }
+
+  .home-page + footer {
+    scroll-snap-align: end;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

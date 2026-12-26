@@ -5,6 +5,7 @@ interface BlogPost {
   coverImage: string;
   date: Date;
   excerpt?: string;
+  readingMinutes?: number;
   author: Author;
   ogImage: OgImage;
   slug: string;

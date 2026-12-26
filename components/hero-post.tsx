@@ -1,13 +1,14 @@
 import DateFormatter from './date-formatter';
 import LinkTransition from './link-transition';
 import { Author } from '../types/blogPost';
-import Ship from './ship';
+import { TechnologyBadges } from './ship';
 import Image from 'next/image';
 
 interface HeroPostProps {
   title: string;
   coverImage: string;
   date: Date;
+  readingMinutes?: number;
   excerpt?: string;
   author: Author;
   slug: string;
@@ -20,6 +21,7 @@ export default function HeroPost({
   title,
   coverImage,
   date,
+  readingMinutes,
   excerpt,
   slug,
   className,
@@ -43,26 +45,17 @@ export default function HeroPost({
             />
           </div>
           <div className="flex h-full flex-col gap-5 p-7">
-            <div className="text-content-text flex items-center justify-between text-[0.68rem] tracking-[0.35em] uppercase opacity-60">
-              <DateFormatter date={date} />
+            <div className="text-content-text flex flex-wrap items-center justify-between gap-2 text-[0.68rem] tracking-[0.18em] uppercase opacity-60">
+              <DateFormatter date={date} readingMinutes={readingMinutes} />
               <span>Featured</span>
             </div>
-            <h3 className="text-content-text text-3xl leading-tight font-semibold md:text-5xl">
+            <h2 className="text-content-text text-3xl leading-tight font-semibold md:text-5xl">
               {title}
-            </h3>
+            </h2>
             <p className="text-content-text text-base leading-relaxed opacity-80 md:text-lg">
               {excerpt}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {technologies &&
-                technologies.map((t, i) => (
-                  <Ship
-                    key={`${i}-${slug}`}
-                    value={t}
-                    className="border-border-color text-content-text rounded-full border bg-transparent px-3 py-1 text-[0.7rem] tracking-[0.2em] uppercase opacity-70"
-                  />
-                ))}
-            </div>
+            <TechnologyBadges technologies={technologies} />
             <div className="text-content-text mt-auto flex items-center justify-between text-sm font-semibold opacity-80">
               <span>Read story</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>

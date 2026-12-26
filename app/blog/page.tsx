@@ -5,12 +5,14 @@ import ProjectsView from '@/components/projects';
 import PostBody from '@/components/post-body';
 import HeroPost from '@/components/hero-post';
 import SubPostTitle from '@/components/sub-post-title';
-import { TITLE } from '@/lib/constants';
+import { pageMetadata } from '@/lib/metadata';
 import { ContainedPage } from '@/components/site-chrome';
 
-export const metadata = {
-  title: `${TITLE} | Blog`,
-};
+export const metadata = pageMetadata(
+  '/blog',
+  'Blog',
+  'Notes by Troels Lund on software development, AI experiments, automation and studying engineering at DTU.',
+);
 
 export default async function BlogPage() {
   const allPosts = await getAllPosts([
@@ -23,6 +25,7 @@ export default async function BlogPage() {
     'tags',
     'technologies',
     'language',
+    'readingMinutes',
   ]);
 
   const blog = await getContent('blog', ['title', 'content']);
@@ -40,6 +43,7 @@ export default async function BlogPage() {
             title={heroPost.title}
             coverImage={heroPost.coverImage}
             date={heroPost.date}
+            readingMinutes={heroPost.readingMinutes}
             author={heroPost.author}
             slug={heroPost.slug}
             excerpt={heroPost.excerpt}

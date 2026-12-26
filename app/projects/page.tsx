@@ -3,12 +3,14 @@ import PostTitle from '@/components/post-title';
 import ProjectsView from '@/components/projects';
 import StaticMarkdown from '@/components/static-markdown';
 import { getAllProjects, getContent } from '@/lib/api';
-import { TITLE } from '@/lib/constants';
+import { pageMetadata } from '@/lib/metadata';
 import { ContainedPage } from '@/components/site-chrome';
 
-export const metadata = {
-  title: `${TITLE} | Projects`,
-};
+export const metadata = pageMetadata(
+  '/projects',
+  'Projects',
+  'Explore my personal and university projects, from WebAssembly compilers to browser simulations. Search by technology or try a live demo.',
+);
 
 export default async function ProjectsPage() {
   const projects = await getAllProjects([

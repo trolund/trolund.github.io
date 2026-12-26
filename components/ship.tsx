@@ -1,4 +1,6 @@
 import { cn } from '../lib/utils';
+import { MdAutoAwesome } from 'react-icons/md';
+import { SiCplusplus, SiDotnet, SiNextdotjs, SiTypescript, SiWebassembly } from 'react-icons/si';
 import {
   FaAndroid,
   FaApple,
@@ -40,9 +42,12 @@ interface ShipProps {
 
 function getIconForValue(value: string) {
   const v = value.toLowerCase();
-  if (v.includes('react')) return <FaReact size={14} />;
-  if (v.includes('next')) return <FaReact size={14} />;
-  if (v.includes('typescript') || v === 'ts') return <FaCode size={14} />;
+  if (v.includes('react')) return <FaReact className="text-cyan-700 dark:text-cyan-300" />;
+  if (v.includes('next')) return <SiNextdotjs />;
+  if (v.includes('typescript') || v === 'ts')
+    return <SiTypescript className="text-blue-700 dark:text-blue-300" />;
+  if (v === 'c++') return <SiCplusplus className="text-sky-700 dark:text-sky-300" />;
+  if (v === 'ai') return <MdAutoAwesome className="text-fuchsia-700 dark:text-fuchsia-300" />;
   if (v.includes('javascript') || v === 'js') return <FaJsSquare size={14} />;
   if (v.includes('node')) return <FaNodeJs size={14} />;
   if (v.includes('python')) return <FaPython size={14} />;
@@ -64,7 +69,7 @@ function getIconForValue(value: string) {
   if (v.includes('kotlin')) return <FaAndroid size={14} />;
   if (v.includes('java')) return <FaJava size={14} />;
   if (v === 'c' || v.includes('c#') || v.includes('f#')) return <FaCode size={14} />;
-  if (v.includes('.net')) return <FaCubes size={14} />;
+  if (v.includes('.net')) return <SiDotnet className="text-violet-700 dark:text-violet-300" />;
   if (v.includes('unity')) return <FaCube size={14} />;
   if (v.includes('arduino')) return <FaCogs size={14} />;
   if (v.includes('bash') || v.includes('shell') || v.includes('zsh'))
@@ -74,7 +79,8 @@ function getIconForValue(value: string) {
   if (v.includes('svg')) return <FaCode size={14} />;
   if (v.includes('css')) return <FaCss3Alt size={14} />;
   if (v.includes('html')) return <FaHtml5 size={14} />;
-  if (v.includes('webassembly') || v === 'wat') return <FaCube size={14} />;
+  if (v.includes('webassembly') || v === 'wasm' || v === 'wat')
+    return <SiWebassembly className="text-indigo-700 dark:text-indigo-300" />;
   if (v.includes('opencv')) return <FaEye size={14} />;
   if (v.includes('jquery')) return <FaJsSquare size={14} />;
   if (v.includes('risc-v') || v.includes('assembly')) return <FaCogs size={14} />;
@@ -88,10 +94,10 @@ function getIconForValue(value: string) {
   if (v.includes('soap')) return <FaBroadcastTower size={13} />;
   if (v.includes('rest')) return <FaExchangeAlt size={13} />;
   if (v.includes('simulation') || v.includes('tuple')) return <FaProjectDiagram size={13} />;
-  if (v.includes('machine learning') || v === 'ai') return <FaBrain size={13} />;
+  if (v.includes('machine learning')) return <FaBrain size={13} />;
   if (v.includes('genetic')) return <FaDna size={13} />;
   if (v.includes('compiler') || v.includes('compilers')) return <FaNetworkWired size={13} />;
-  return null;
+  return <FaCode size={14} />;
 }
 
 export default function Ship({ value, className, icon, showIcon = true }: ShipProps) {
@@ -99,12 +105,28 @@ export default function Ship({ value, className, icon, showIcon = true }: ShipPr
   return (
     <span
       className={cn(
-        'mr-2 mb-1 inline-flex h-8 grow-0 items-center gap-2 rounded-full border border-solid border-gray-800/25 bg-(--footer) px-3 py-1 text-[0.9rem] leading-none dark:border-gray-600/25 dark:bg-slate-950',
+        'text-content-text inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-lg bg-slate-200/75 px-2.5 py-1 text-[0.8125rem] leading-tight font-semibold dark:bg-white/10',
         className,
       )}
     >
-      {resolvedIcon}
+      {resolvedIcon && (
+        <span aria-hidden className="shrink-0 text-base">
+          {resolvedIcon}
+        </span>
+      )}
       {value}
     </span>
+  );
+}
+
+export function TechnologyBadges({ technologies }: { technologies?: string[] }) {
+  const values = [...new Set(technologies?.filter(Boolean))];
+  if (!values.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {values.map((value) => (
+        <Ship key={value} value={value} />
+      ))}
+    </div>
   );
 }

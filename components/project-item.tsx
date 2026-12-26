@@ -3,13 +3,14 @@ import { Author, OgImage } from '../types/blogPost';
 import Image from 'next/image';
 import Language from '../types/languages';
 import DateFormatter from './date-formatter';
-import Ship from './ship';
+import { TechnologyBadges } from './ship';
 import localImageLoader from '../services/image-loader-service';
 
 interface ProjectItemProps {
   title: string;
   coverImage: string;
   date: Date;
+  readingMinutes?: number;
   excerpt?: string;
   author: Author;
   ogImage?: OgImage;
@@ -27,6 +28,7 @@ export default function ProjectItem({
   title,
   coverImage,
   date,
+  readingMinutes,
   excerpt,
   slug,
   technologies,
@@ -54,8 +56,8 @@ export default function ProjectItem({
           />
         </div>
         <div className="flex flex-1 flex-col gap-4 p-7">
-          <div className="text-content-text flex items-center justify-between text-[0.68rem] tracking-[0.35em] uppercase opacity-60">
-            <DateFormatter date={date} />
+          <div className="text-content-text flex flex-wrap items-center justify-between gap-2 text-[0.68rem] tracking-[0.18em] uppercase opacity-60">
+            <DateFormatter date={date} readingMinutes={readingMinutes} />
             <span>
               {language === 'da' ? (
                 <Image
@@ -80,17 +82,7 @@ export default function ProjectItem({
           </div>
           <h2 className="text-content-text text-2xl font-semibold tracking-tight">{title}</h2>
           <p className="text-content-text text-base leading-relaxed opacity-80">{excerpt}</p>
-          <div className="flex flex-wrap gap-2">
-            {technologies &&
-              technologies.map((t, i) => (
-                <Ship
-                  key={`${i}-${slug}`}
-                  value={t}
-                  showIcon={false}
-                  className="border-border-color text-content-text rounded-full border bg-transparent px-3 py-1 text-[0.7rem] tracking-[0.2em] uppercase opacity-70"
-                />
-              ))}
-          </div>
+          <TechnologyBadges technologies={technologies} />
           <div className="text-content-text mt-auto flex items-center justify-between text-sm font-semibold opacity-80">
             <span>Read more</span>
             <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>

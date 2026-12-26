@@ -5,18 +5,14 @@ import ClientInit from './client-init';
 import { NavigationProgress } from '@/components/navigation-progress';
 import { ThemeProvider } from 'next-themes';
 import { Metadata } from 'next';
+import { siteUrl } from '@/lib/metadata';
 import { TITLE } from '@/lib/constants';
 import { Manrope, Space_Grotesk } from 'next/font/google';
-
-const description =
-  'A personal portfolio site featuring projects and a blog focused on web development, programming, and technology.';
-const siteUrl = 'https://www.troelslund.dk';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: TITLE,
   applicationName: TITLE,
-  description: description,
   referrer: 'strict-origin-when-cross-origin',
   icons: {
     icon: [
@@ -26,25 +22,6 @@ export const metadata: Metadata = {
     apple: '/icons/apple-touch-icon.png',
   },
   manifest: '/manifest.json',
-  openGraph: {
-    title: TITLE,
-    description: description,
-    images: [
-      {
-        url: '/home.png',
-        width: 1200,
-        height: 630,
-        alt: "The homepage of Troels Lund's portfolio site",
-      },
-    ],
-  },
-  twitter: {
-    creator: '@trolund',
-    card: 'summary_large_image',
-    title: TITLE,
-    description: 'Your site description',
-    images: ['/home.png'],
-  },
   other: {
     'google-site-verification': 'fK40wZmELLwBjymUVMTij0LHyohVxm-xrNj4T7mPzaU',
   },

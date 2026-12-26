@@ -60,7 +60,9 @@ function FrontBanner() {
               <Image
                 className={styles.portrait}
                 src="/profil3.jpg"
-                priority
+                sizes="(max-width: 400px) calc(88vw - 22px), 330px"
+                loading="eager"
+                fetchPriority="high"
                 alt="Portrait of Troels Elsvad Lund"
                 width={1200}
                 height={1712}

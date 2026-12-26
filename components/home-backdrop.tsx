@@ -1,20 +1,30 @@
 'use client';
 
-import { FC } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import NightParticleCanvas from '../components/canvas/NightParticleCanvas';
 import NoiseParticleCanvas from '../components/canvas/NoiseParticleCanvas';
 import { useTheme } from 'next-themes';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { useMounted } from '@/hooks/useMounted';
 
 const FrontBackDrop: FC = () => {
   const { resolvedTheme } = useTheme();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const mounted = useMounted();
-  if (!mounted) return null;
+  const backdrop = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!backdrop.current || prefersReducedMotion) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(backdrop.current);
+    return () => observer.disconnect();
+  }, [prefersReducedMotion]);
+
   return (
-    !prefersReducedMotion &&
-    (resolvedTheme === 'dark' ? <NightParticleCanvas /> : <NoiseParticleCanvas />)
+    <div ref={backdrop} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+      {visible &&
+        !prefersReducedMotion &&
+        (resolvedTheme === 'dark' ? <NightParticleCanvas /> : <NoiseParticleCanvas />)}
+    </div>
   );
 };
 

@@ -30,6 +30,8 @@ function hasClassNameProps(
 }
 
 export const markdownRenderers = (isDark: boolean = false): Markdown.Components => ({
+  // The page header already supplies the document title.
+  h1: ({ children, id }) => <h2 id={id}>{children}</h2>,
   img: ({ alt, height, src, style, width }) => {
     return (
       <MarkdownImage

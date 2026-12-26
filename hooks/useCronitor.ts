@@ -19,9 +19,13 @@ export async function trackCronitorEvent(event: string, payload?: { message?: st
   Cronitor.track(event, payload);
 }
 
-export function useCronitor(clientKey: string, config: CronitorRUMConfig = {}) {
+const defaultConfig: CronitorRUMConfig = {};
+
+export function useCronitor(clientKey: string, config: CronitorRUMConfig = defaultConfig) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  // Updating the project search URL should not record a page view for every keystroke.
+  const pageQuery = pathname === '/projects' ? '' : searchParams.toString();
 
   useEffect(() => {
     if (!clientKey) return;
@@ -35,5 +39,5 @@ export function useCronitor(clientKey: string, config: CronitorRUMConfig = {}) {
     if (!clientKey) return;
 
     void trackCronitorEvent('Pageview');
-  }, [clientKey, pathname, searchParams]);
+  }, [clientKey, pathname, pageQuery]);
 }

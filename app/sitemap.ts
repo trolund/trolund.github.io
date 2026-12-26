@@ -1,35 +1,13 @@
 import type { MetadataRoute } from 'next';
+import { getPublishedEntries } from '@/lib/api';
+import { siteUrl } from '@/lib/metadata';
 
 export const dynamic = 'force-static';
 
-const sitemapBaseUrl = 'https://www.troelslund.dk';
-const buildTime = new Date();
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPublishedEntries(['slug']);
   return [
-    {
-      url: `${sitemapBaseUrl}/`,
-      lastModified: buildTime,
-      changeFrequency: 'yearly',
-      priority: 1,
-    },
-    {
-      url: `${sitemapBaseUrl}/about`,
-      lastModified: buildTime,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-    {
-      url: `${sitemapBaseUrl}/projects`,
-      lastModified: buildTime,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
-    {
-      url: `${sitemapBaseUrl}/blog`,
-      lastModified: buildTime,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
+    ...['/', '/about', '/projects', '/blog'].map((path) => ({ url: siteUrl + path })),
+    ...posts.map(({ slug }) => ({ url: `${siteUrl}/posts/${slug}` })),
   ];
 }

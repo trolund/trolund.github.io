@@ -8,10 +8,18 @@ import { renderToString } from 'react-dom/server';
 import ProjectsControls from '../projects-controls';
 import { INITIAL_VISIBLE_PROJECTS, PROJECTS_GRID_ID } from '../projects-constants';
 
-function renderControls(collection: 'posts' | 'projects', titles: string[]) {
+function renderControls(
+  collection: 'posts' | 'projects',
+  titles: string[],
+  technologies?: string[][],
+) {
   const view = (
     <>
-      <ProjectsControls collection={collection} searchIndex={titles.map((t) => t.toLowerCase())} />
+      <ProjectsControls
+        technologies={technologies}
+        collection={collection}
+        searchIndex={titles.map((t) => t.toLowerCase())}
+      />
       <div id={PROJECTS_GRID_ID}>
         {titles.map((title) => (
           <div key={title} data-project-card>
@@ -33,6 +41,43 @@ function renderControls(collection: 'posts' | 'projects', titles: string[]) {
 }
 
 describe('ProjectsControls', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  test('switches between the technology dropdown and a featured badge', async () => {
+    const user = userEvent.setup();
+    renderControls('projects', ['Chess', 'Compiler'], [['React'], ['F#']]);
+    const dropdown = screen.getByRole('combobox', { name: 'More technologies' });
+    const react = screen.getByRole('button', { name: 'React' });
+
+    await user.selectOptions(dropdown, 'F#');
+    expect(screen.getByText('Compiler')).toBeVisible();
+    expect(screen.getByText('Chess')).not.toBeVisible();
+    expect(react).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(react);
+    expect(dropdown).toHaveValue('');
+    expect(react).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('Chess')).toBeVisible();
+    expect(screen.getByText('Compiler')).not.toBeVisible();
+  });
+
+  test('hydrates shared filters, combines search and technology, and preserves unrelated URL state', async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, '', '/projects?source=test&tech=React&q=chess#list');
+    renderControls('projects', ['Chess', 'Sand', 'Chess engine'], [['React'], ['React'], ['C++']]);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 result'));
+    expect(screen.getByText('Chess')).toBeVisible();
+    expect(screen.getByText('Sand')).not.toBeVisible();
+    expect(screen.getByText('Chess engine')).not.toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'C++' }));
+    expect(window.location.search).toContain('tech=C%2B%2B');
+    expect(screen.getByText('Chess engine')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(window.location.search).toBe('?source=test');
+    expect(window.location.hash).toBe('#list');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('3 results'));
+  });
+
   test.each([
     ['posts', 'Search older posts'],
     ['projects', 'Search projects'],
