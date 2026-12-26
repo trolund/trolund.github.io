@@ -1,16 +1,18 @@
 import Container from '@/components/container';
 import PostTitle from '@/components/post-title';
 import SubPostTitle from '@/components/sub-post-title';
-import { TITLE } from '@/lib/constants';
+import { pageMetadata } from '@/lib/metadata';
 import { getContent } from '@/lib/api';
 import CertificationItem from '@/components/certification-item';
 import Timeline, { TimelineDivider, TimelineItem } from '@/components/timeline';
 import AboutHero from '@/components/about-hero';
 import { ContainedPage } from '@/components/site-chrome';
 
-export const metadata = {
-  title: `${TITLE} | About`,
-};
+export const metadata = pageMetadata(
+  '/about',
+  'About',
+  'My work in airport operations, cloud software and payment systems, plus my engineering degrees from DTU.',
+);
 
 type EducationCourse = {
   code: string;
@@ -367,6 +369,7 @@ export default async function AboutPage() {
       <Container>
         <SubPostTitle id="experience-education">Experience &amp; Education</SubPostTitle>
         <Timeline>
+          <TimelineDivider label="Experience" category="experience" />
           <TimelineItem
             id="exp-copopt"
             category="experience"

@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { ViewTransition, useEffect, useRef, useState } from 'react';
 import popoverStyles from './nav-popover.module.css';
 import { MenuItem } from '@/types/MenuItem';
+import { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import LinkTransition from './link-transition';
 import { cn } from '@/lib/utils';
@@ -22,7 +23,6 @@ type MenuProps = {
 type NavLinkProps = {
   item: MenuItem;
   isActive: boolean;
-  mobile?: boolean;
 };
 
 const THEME_OPTIONS = [
@@ -36,57 +36,33 @@ function ThemeIcon({ theme, size }: { theme: Themes; size: number }) {
   return <opt.Icon size={size} />;
 }
 
-// -------------------------------------------------------------------
-// ThemeDropdown — a compact trigger button + floating dropdown panel
-// placement='bottom' for desktop (nav is at the top)
-// placement='top'    for mobile  (nav is at the bottom)
-// -------------------------------------------------------------------
 type ThemeDropdownProps = {
   theme: Themes;
   onSelect: (t: Themes) => void;
-  placement?: 'top' | 'bottom';
-  triggerClassName?: string;
 };
 
-function ThemeDropdown({
-  theme,
-  onSelect,
-  placement = 'bottom',
-  triggerClassName,
-}: ThemeDropdownProps) {
+function ThemeDropdown({ theme, onSelect }: ThemeDropdownProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const isTop = placement === 'top';
-  const popoverId = `theme-popover-${placement}`;
-
-  const panelBase =
-    'min-w-[148px] overflow-hidden rounded-xl border border-border-color bg-(--bg) shadow-medium dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]';
 
   return (
-    <div className="relative">
+    <>
       <button
         type="button"
-        popoverTarget={popoverId}
-        aria-haspopup="listbox"
+        popoverTarget="theme-popover"
         aria-label="Theme"
-        className={cn(
-          popoverStyles[isTop ? 'triggerMobile' : 'triggerDesktop'],
-          'text-content-text flex min-w-0 items-center justify-center rounded-full border-0 bg-black/6 p-0 transition-colors duration-150 hover:bg-black/11 focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-hidden dark:bg-white/8 dark:hover:bg-white/[0.14] dark:focus-visible:ring-white/20',
-          triggerClassName,
-        )}
+        className="nav-theme flex size-11 min-w-0 shrink-0 items-center justify-center rounded-full border-0 bg-transparent p-0 text-(color:--nav-muted)"
       >
-        <ThemeIcon theme={theme} size={18} />
+        <ThemeIcon theme={theme} size={19} />
       </button>
-
       <div
         ref={panelRef}
-        id={popoverId}
+        id="theme-popover"
         popover="auto"
-        role="listbox"
+        role="group"
         aria-label="Theme"
         className={cn(
-          panelBase,
+          'shadow-medium min-w-[148px] rounded-2xl border border-(color:--nav-border) bg-(--nav-surface) dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)]',
           popoverStyles.panel,
-          isTop ? popoverStyles.panelTop : popoverStyles.panelBottom,
         )}
       >
         <div className="flex flex-col gap-0.5 p-1">
@@ -95,8 +71,7 @@ function ThemeDropdown({
             return (
               <button
                 key={value}
-                role="option"
-                aria-selected={isActive}
+                aria-pressed={isActive}
                 type="button"
                 onClick={() => {
                   if (!isActive) {
@@ -106,54 +81,53 @@ function ThemeDropdown({
                   panelRef.current?.hidePopover?.();
                 }}
                 className={cn(
-                  'flex w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-2.5 py-2 text-sm transition-colors duration-100',
+                  'flex min-h-11 w-full items-center gap-2.5 rounded-lg border border-transparent bg-transparent px-2.5 py-2 text-sm transition-colors duration-100',
                   isActive
-                    ? 'bg-black/6 font-semibold text-black dark:bg-white/12 dark:text-white'
-                    : 'font-medium text-black/50 hover:border-black/[0.07] hover:bg-black/5 hover:text-black dark:text-white/50 dark:hover:border-white/8 dark:hover:bg-white/8 dark:hover:text-white',
+                    ? 'text-content-text bg-(--nav-selected) font-semibold'
+                    : 'hover:bg-content-text/5 hover:text-content-text font-medium text-(color:--nav-muted) hover:border-(color:--nav-border)',
                 )}
               >
                 <Icon size={16} />
                 <span className="flex-1 text-left">{label}</span>
-                {isActive && (
-                  <MdCheck size={14} className="shrink-0 text-black/40 dark:text-white/50" />
-                )}
+                {isActive && <MdCheck size={14} className="shrink-0 text-(color:--nav-muted)" />}
               </button>
             );
           })}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
-// -------------------------------------------------------------------
+function NavLabel({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
 
-function NavLink({ item, isActive, mobile = false }: NavLinkProps) {
   return (
-    <span className={cn('relative', mobile && 'block')}>
-      <LinkTransition
-        href={item.link}
-        aria-current={isActive ? 'page' : undefined}
-        style={
-          isActive ? { viewTransitionName: mobile ? 'nav-active-mobile' : 'nav-active' } : undefined
-        }
-        className={cn(
-          'nav-pill relative rounded-full font-semibold uppercase transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-black/10 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-hidden dark:focus-visible:ring-white/25 dark:focus-visible:ring-offset-zinc-950',
-          mobile
-            ? 'block w-full px-2 py-2 text-center text-[0.65rem] leading-tight tracking-[0.12em]'
-            : 'inline-flex h-9 min-w-28 items-center justify-center text-[0.82rem] tracking-[0.12em]',
-          isActive
-            ? 'bg-content-text text-text'
-            : 'hover:bg-content-text/15 text-content-text hover:text-content-text opacity-80 hover:opacity-100',
-        )}
-      >
-        {item.itemName}
-      </LinkTransition>
+    <span aria-busy={pending || undefined}>
+      {label}
+      {pending && (
+        <span className="nav-loading" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </span>
+      )}
     </span>
   );
 }
 
-// -------------------------------------------------------------------
+function NavLink({ item, isActive }: NavLinkProps) {
+  return (
+    <LinkTransition
+      href={item.link}
+      aria-current={isActive ? 'page' : undefined}
+      className="nav-link"
+    >
+      {isActive && <span className="nav-pill" aria-hidden />}
+      <NavLabel label={item.itemName} />
+    </LinkTransition>
+  );
+}
 
 const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
   const pathname = usePathname();
@@ -166,16 +140,9 @@ const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
   const shouldUseSolidShell = reduceTransparency || noBackground;
   const currentTheme = mounted ? ((theme as Themes) ?? Themes.SYSTEM) : Themes.SYSTEM;
 
-  const handleGlowMove = (event: React.MouseEvent<HTMLElement>) => {
-    const target = event.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    target.style.setProperty('--nav-glow-x', `${x}%`);
-    target.style.setProperty('--nav-glow-y', `${y}%`);
-  };
-
   useEffect(() => {
+    // Older engines support scroll-state containers but not the scrolled query.
+    if (getComputedStyle(document.body).getPropertyValue('--native-scroll-direction')) return;
     const onScroll = () => {
       if (scrollRaf.current !== null) return;
       scrollRaf.current = window.requestAnimationFrame(() => {
@@ -200,80 +167,26 @@ const NavBar = ({ items, spacing, noBackground = false }: MenuProps) => {
     <>
       {spacing && <div className="mb-5 hidden h-16 md:block" />}
 
-      {/* Desktop nav */}
-      <div className="text-content-text fixed top-0 z-40 w-full">
-        <div className="mx-auto flex h-[74px] max-w-6xl items-center justify-end px-3 md:justify-center">
-          <nav
-            aria-label="Primary"
-            style={{ viewTransitionName: 'site-nav' }}
-            className={cn(
-              'nav-shell hidden items-center gap-1.5 rounded-full px-2 py-2 md:flex',
-              !noBackground && 'border-border-color shadow-custom border',
-              shouldUseSolidShell && 'nav-shell-solid',
-            )}
-            onMouseMove={handleGlowMove}
-          >
-            {items.map((item) => (
-              <NavLink key={item.link} item={item} isActive={pathname === item.link} />
-            ))}
-            <span className="bg-content-text/15 mx-0.5 h-4 w-px rounded-full" aria-hidden="true" />
-            <ThemeDropdown
-              theme={currentTheme}
-              onSelect={setTheme}
-              placement="bottom"
-              triggerClassName="h-9 w-9"
-            />
-          </nav>
-        </div>
-      </div>
-
-      {/* Mobile bottom tab bar */}
-      <div
-        style={
-          {
-            bottom: isMobileHidden ? 'calc(-6rem - env(safe-area-inset-bottom))' : '1rem',
-            paddingBottom: 'env(safe-area-inset-bottom)',
-          } as React.CSSProperties
-        }
-        className={cn(
-          'fixed right-0 left-0 z-50 mx-auto w-[min(98vw,680px)] transition-[bottom] duration-300 md:hidden',
-          isMobileHidden ? 'pointer-events-none' : '',
-        )}
+      <ViewTransition
+        name="site-nav"
+        default="none"
+        share={{ 'site-navigation': 'auto', default: 'none' }}
       >
-        <div className="relative rounded-full">
-          {/* Floating theme dropdown above mobile nav */}
-          <div className="absolute -top-14 right-3">
-            <ThemeDropdown
-              theme={currentTheme}
-              onSelect={setTheme}
-              placement="top"
-              triggerClassName="h-11 w-11 rounded-full border border-border-color bg-(--bg) shadow-custom hover:bg-black/6 dark:hover:bg-white/8"
-            />
-          </div>
-
-          <nav
-            aria-label="Primary mobile"
-            style={{ viewTransitionName: 'site-nav-mobile' } as React.CSSProperties}
-            className={cn(
-              'nav-shell flex items-center gap-2 rounded-full px-2 py-2',
-              'border-border-color shadow-custom border',
-              shouldUseSolidShell && 'nav-shell-solid',
-            )}
-            onMouseMove={handleGlowMove}
-          >
-            <div className="grid flex-1 grid-cols-4 gap-1">
-              {items.map((item) => (
-                <NavLink
-                  key={item.link}
-                  item={item}
-                  isActive={pathname === item.link}
-                  mobile={true}
-                />
-              ))}
-            </div>
-          </nav>
-        </div>
-      </div>
+        <nav
+          aria-label="Primary"
+          className={cn(
+            'nav-shell',
+            shouldUseSolidShell && 'nav-shell-solid',
+            isMobileHidden && 'nav-hidden',
+          )}
+        >
+          {items.map((item) => (
+            <NavLink key={item.link} item={item} isActive={pathname === item.link} />
+          ))}
+          <span className="bg-content-text/15 mx-0.75 h-4.5 w-px shrink-0" aria-hidden />
+          <ThemeDropdown theme={currentTheme} onSelect={setTheme} />
+        </nav>
+      </ViewTransition>
     </>
   );
 };

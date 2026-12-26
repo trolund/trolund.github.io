@@ -1,38 +1,189 @@
-/* ─ Stagger fade-in animation (CSS variable driven, can't be Tailwind) */
+.timeline {
+  --axis: 1rem;
+  --gutter: calc(var(--axis) + 1.75rem);
+  --work: light-dark(#4a69bb, #94b5ff);
+  --study: light-dark(#8552b5, #c59bf7);
+  --accent: var(--work);
+  --marker: 0.625rem;
+}
+
+.timeline [data-category='education'] {
+  --accent: var(--study);
+}
+
+.timeline::before,
+.timeline::after {
+  content: '';
+  position: absolute;
+  inset-block: 1.125rem 0;
+  inset-inline-start: calc(var(--axis) - 1px);
+  width: 2px;
+  background: linear-gradient(var(--work) 55%, var(--study));
+  opacity: 0.18;
+  mask-image: linear-gradient(black calc(100% - 6rem), transparent);
+  pointer-events: none;
+}
+
+.timelineItem,
+.categoryDivider {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  position: relative;
+  z-index: 1;
+}
+
+.categoryDivider {
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--accent);
+}
+
+.categoryIcon {
+  position: relative;
+  inset-inline-start: calc(var(--axis) - 1.125rem);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  box-shadow: 0 0 0 5px var(--bg);
+}
+
+.period {
+  grid-column: 2;
+  margin-block-end: 0.625rem !important;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--content-text) 78%, var(--bg));
+}
+
+.card {
+  grid-column: 2;
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 65%),
+    light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 4%));
+  box-shadow: 0 10px 28px rgb(15 23 42 / 5%);
+}
+
+.timelineItem::before,
+.timelineItem::after {
+  position: absolute;
+  inset-inline-start: calc(var(--axis) - 6px);
+  top: calc(var(--marker) - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.timelineItem::before {
+  content: '';
+  background-color: var(--bg);
+  outline: 4px solid transparent;
+  box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 4px var(--bg);
+}
+
+.timelineItem:is(:hover, :focus-within)::before {
+  background-color: var(--accent);
+  outline-color: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+@media (width >= 768px) {
+  .timeline {
+    --axis: 12.5rem;
+    --gutter: calc(var(--axis) + 2rem);
+    --marker: 3.25rem;
+  }
+
+  .period {
+    grid-area: 1 / 1;
+    align-self: start;
+    text-align: end;
+    padding-block-start: calc(var(--marker) - 0.625rem) !important;
+    padding-inline-end: 4rem !important;
+  }
+}
+
 .timelineItem {
   opacity: 0;
   transform: translateY(14px);
   animation: fadeSlide 0.5s ease forwards;
-  animation-delay: calc(var(--index, 0) * 90ms);
+  animation-delay: calc((var(--index, 1) - 1) * 90ms);
 }
 
-.timelineItem:nth-child(1)  { --index: 0; }
-.timelineItem:nth-child(2)  { --index: 1; }
-.timelineItem:nth-child(3)  { --index: 2; }
-.timelineItem:nth-child(4)  { --index: 3; }
-.timelineItem:nth-child(5)  { --index: 4; }
-.timelineItem:nth-child(6)  { --index: 5; }
-.timelineItem:nth-child(7)  { --index: 6; }
-.timelineItem:nth-child(8)  { --index: 7; }
-.timelineItem:nth-child(9)  { --index: 8; }
-.timelineItem:nth-child(10) { --index: 9; }
-.timelineItem:nth-child(11) { --index: 10; }
-.timelineItem:nth-child(12) { --index: 11; }
+@supports (animation-delay: calc(sibling-index() * 1ms)) {
+  .timelineItem {
+    --index: sibling-index();
+  }
+}
 
 @keyframes fadeSlide {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ─ Complex layered gradients */
-.cardSideExp {
-  background:
-    radial-gradient(ellipse at 10% 10%, rgba(141, 177, 224, 0.10) 0%, transparent 60%),
-    radial-gradient(ellipse at 90% 90%, rgba(100, 180, 255, 0.18) 0%, transparent 55%),
-    linear-gradient(160deg, rgba(141, 177, 224, 0.10) 0%, rgba(100, 180, 255, 0.13) 100%);
-}
+@media (prefers-reduced-motion: no-preference) {
+  .timelineItem::before {
+    transition: background-color 180ms ease, outline-color 180ms ease;
+  }
 
-.cardSideEdu {
-  background: linear-gradient(to bottom, rgba(141, 177, 224, 0.10), rgba(170, 92, 233, 0.16));
+  @supports (animation-timeline: view()) {
+    .timeline::after {
+      opacity: 0.85;
+      transform-origin: top;
+      animation: fillRail linear both;
+    }
+
+    .timelineItem::after {
+      content: '';
+      background-color: var(--accent);
+      pointer-events: none;
+      animation: fillDot linear both;
+    }
+
+    /* The line and each dot cross the same point in the viewport. */
+    .timeline::after,
+    .timelineItem::after {
+      animation-timeline: view(block 50%);
+    }
+
+    @keyframes fillRail {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    @keyframes fillDot {
+      from { opacity: 0; }
+      to { opacity: 0.5; }
+    }
+  }
+
+  @supports (animation-trigger: --milestone play-forwards) and (timeline-trigger: --milestone view()) {
+    .timelineItem {
+      opacity: 1;
+      transform: none;
+      timeline-trigger: --milestone view() entry 5% exit 100%;
+      animation: arrive 420ms ease-out both;
+      animation-trigger: --milestone play-forwards;
+    }
+
+    .timelineItem::before {
+      animation: illuminate 750ms ease-out;
+      animation-trigger: --milestone play-forwards;
+    }
+
+    @keyframes arrive {
+      from { opacity: 0.6; transform: translateY(10px); }
+    }
+
+    @keyframes illuminate {
+      40% {
+        box-shadow: inset 0 0 0 2px var(--accent), 0 0 0 7px color-mix(in srgb, var(--accent) 24%, transparent);
+      }
+    }
+  }
 }
 
 /* ─ Details panel transition — height: 0 → auto via interpolate-size (Chrome 129+),
@@ -52,16 +203,6 @@
   height: auto;
   opacity: 1;
   transform: translateY(0);
-}
-
-/* ─ Divider pseudo-elements */
-.categoryDivider::before,
-.categoryDivider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--content-text);
-  opacity: 0.1;
 }
 
 @media (prefers-reduced-motion: reduce) {

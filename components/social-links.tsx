@@ -5,10 +5,22 @@ import { cn } from '@/lib/utils';
 type SocialLinksProps = {
   className?: string;
   linkClassName?: string;
+  iconClassName?: string;
   iconSize?: number;
 };
 
-export default function SocialLinks({ className, linkClassName, iconSize = 22 }: SocialLinksProps) {
+export default function SocialLinks({
+  className,
+  linkClassName,
+  iconClassName,
+  iconSize = 22,
+}: SocialLinksProps) {
+  const iconProps = {
+    size: iconSize,
+    className: iconClassName,
+    color: iconClassName ? undefined : 'currentColor',
+  };
+
   return (
     <div className={cn('flex flex-wrap items-center gap-4 text-[0.95rem]', className)}>
       <a
@@ -20,7 +32,7 @@ export default function SocialLinks({ className, linkClassName, iconSize = 22 }:
         rel="noreferrer"
         target="_blank"
       >
-        <VscGithubInverted color="currentColor" size={iconSize} />
+        <VscGithubInverted {...iconProps} />
         GitHub
       </a>
       <a
@@ -32,7 +44,7 @@ export default function SocialLinks({ className, linkClassName, iconSize = 22 }:
         rel="noreferrer"
         target="_blank"
       >
-        <FaLinkedin color="currentColor" size={iconSize} />
+        <FaLinkedin {...iconProps} />
         LinkedIn
       </a>
     </div>

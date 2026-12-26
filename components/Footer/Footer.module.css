@@ -4,8 +4,7 @@
      beats plain CSS Module rules regardless of normal specificity — see .inner below too. */
   border-top: 1px solid var(--border-color) !important;
   background:
-    radial-gradient(circle at 10% 20%, rgba(141, 177, 224, 0.2), transparent 40%),
-    radial-gradient(circle at 90% 10%, rgba(170, 92, 233, 0.18), transparent 45%),
+    var(--footer-glow),
     linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(220, 230, 241, 0.4));
   color: var(--content-text);
 }
@@ -102,8 +101,7 @@
 
 :global([data-theme='dark']) .footer {
   background:
-    radial-gradient(circle at 10% 20%, rgba(45, 70, 130, 0.28), transparent 45%),
-    radial-gradient(circle at 90% 10%, rgba(70, 55, 120, 0.24), transparent 50%),
+    var(--footer-glow),
     linear-gradient(180deg, rgba(4, 6, 12, 0.96), rgba(4, 5, 10, 0.99));
 }
 

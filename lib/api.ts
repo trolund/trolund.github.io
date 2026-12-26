@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import { join } from 'path';
+import { readingMinutes } from './reading';
 import matter from 'gray-matter';
 import { BlogPost } from '../types/blogPost';
 
@@ -53,6 +54,10 @@ export async function getPostBySlug(slug: string, fields: BlogFields = []) {
     if (field === 'content') {
       items[field] = content;
     }
+    if (field === 'readingMinutes') {
+      items.readingMinutes = readingMinutes(content);
+      return;
+    }
     if (data[field]) {
       items[field] = data[field];
     }
@@ -61,34 +66,31 @@ export async function getPostBySlug(slug: string, fields: BlogFields = []) {
   return items as BlogPost;
 }
 
-export async function getAllPosts(fields: BlogFields = []) {
+async function getEntries(fields: BlogFields) {
   const slugs = await getPostSlugs();
   const posts = await Promise.all(
     slugs.map(async (slug) => await getPostBySlug(slug, [...fields, 'tags', 'isDraft'])),
   );
 
-  const sortedPosts = posts.sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
+  if (!fields.includes('date')) return posts;
+  return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}
 
-  // filter out drafts
-  if (fields.includes('tags')) {
-    return sortedPosts.filter((i) => i.tags?.includes('post') && !i.isDraft);
-  }
+export async function getPublishedEntries(fields: BlogFields) {
+  const entries = await getEntries([...fields, 'date']);
+  return entries.filter((entry) => !entry.isDraft);
+}
 
-  return sortedPosts;
+export async function getAllPosts(fields: BlogFields = []) {
+  const posts = await getEntries(fields);
+  return fields.includes('tags')
+    ? posts.filter((post) => post.tags?.includes('post') && !post.isDraft)
+    : posts;
 }
 
 export async function getAllProjects(fields: BlogFields = []) {
-  const slugs = await getPostSlugs();
-  const posts = await Promise.all(
-    slugs.map(async (slug) => await getPostBySlug(slug, [...fields, 'tags', 'isDraft'])),
-  );
-
-  const sortedPosts = posts.sort((post1, post2) => (post1.date > post2.date ? -1 : 1));
-
-  // filter out drafts
-  if (fields.includes('tags')) {
-    return sortedPosts.filter((i) => i.tags?.includes('project') && !i.isDraft);
-  }
-
-  return sortedPosts;
+  const projects = await getEntries(fields);
+  return fields.includes('tags')
+    ? projects.filter((project) => project.tags?.includes('project') && !project.isDraft)
+    : projects;
 }

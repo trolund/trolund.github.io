@@ -4,7 +4,7 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { TimelineItem, TimelineDivider } from '../timeline';
+import Timeline, { TimelineItem, TimelineDivider } from '../timeline';
 
 const baseProps = {
   id: 'test-1',
@@ -13,6 +13,20 @@ const baseProps = {
   period: '2020 – 2023',
   category: 'experience' as const,
 };
+
+test('preserves stagger positions across dividers without native sibling indexing', () => {
+  render(
+    <Timeline>
+      <TimelineItem {...baseProps} />
+      <TimelineDivider label="Education" />
+      <TimelineItem {...baseProps} id="test-2" category="education" />
+    </Timeline>,
+  );
+
+  const items = screen.getAllByRole('listitem');
+  expect(items[0].style.getPropertyValue('--index')).toBe('1');
+  expect(items[1].style.getPropertyValue('--index')).toBe('3');
+});
 
 describe('TimelineItem', () => {
   test('renders title and subtitle', () => {
@@ -45,6 +59,25 @@ describe('TimelineItem', () => {
     expect(card).toHaveAttribute('aria-expanded', 'true');
     await user.click(card);
     expect(card).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('keeps the diploma link separate from the course disclosure', async () => {
+    const user = userEvent.setup();
+    render(
+      <TimelineItem
+        {...baseProps}
+        category="education"
+        detailsTable={<a href="#certifications">View diploma</a>}
+      />,
+    );
+    const button = screen.getByRole('button', { name: /View courses/ });
+    const details = document.getElementById(button.getAttribute('aria-controls')!);
+    expect(details).toHaveAttribute('inert');
+    await user.click(button);
+    expect(details).not.toHaveAttribute('inert');
+    expect(button).toHaveAccessibleName(/Hide courses/);
+    await user.click(screen.getByRole('link', { name: 'View diploma' }));
+    expect(button).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('toggles expanded on Enter key', async () => {

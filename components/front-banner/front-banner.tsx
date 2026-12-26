@@ -46,7 +46,12 @@ function FrontBanner() {
   }, [startLoop]);
 
   return (
-    <section className={styles.hero} onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+    <section
+      className={styles.hero}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      onDragStart={(event) => event.preventDefault()}
+    >
       <div className={styles.heroInner}>
         <div className={styles.copyHead}>
           <p className={styles.eyebrow}>Engineering Portfolio</p>
@@ -60,7 +65,9 @@ function FrontBanner() {
               <Image
                 className={styles.portrait}
                 src="/profil3.jpg"
-                priority
+                sizes="(max-width: 400px) calc(88vw - 22px), 330px"
+                loading="eager"
+                fetchPriority="high"
                 alt="Portrait of Troels Elsvad Lund"
                 width={1200}
                 height={1712}
@@ -98,7 +105,7 @@ function FrontBanner() {
               Performance, Concurrency &amp; Scale
             </span>
           </div>
-          <SocialLinks />
+          <SocialLinks className={styles.socials} />
         </div>
       </div>
     </section>

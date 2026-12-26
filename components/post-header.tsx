@@ -3,13 +3,14 @@ import DateFormatter from './date-formatter';
 import Image from 'next/image';
 import { Author } from '../types/blogPost';
 import Language from '../types/languages';
-import Ship from './ship';
+import { TechnologyBadges } from './ship';
 import localImageLoader from '../services/image-loader-service';
 
 type postHeaderOptions = {
   title: string;
   coverImage: string;
   date: Date;
+  readingMinutes?: number;
   author: Author;
   language: Language;
   technologies: string[];
@@ -20,6 +21,7 @@ export default function PostHeader({
   title,
   coverImage,
   date,
+  readingMinutes,
   author,
   language,
   technologies,
@@ -42,7 +44,7 @@ export default function PostHeader({
       </div>
       <div className="mt-8 flex flex-col gap-6">
         <div className="text-content-text flex flex-wrap items-center justify-between text-[0.7rem] tracking-[0.35em] uppercase opacity-60">
-          <DateFormatter date={date} />
+          <DateFormatter date={date} readingMinutes={readingMinutes} />
           <span className="flex items-center">
             {language === 'da' ? (
               <Image
@@ -71,16 +73,7 @@ export default function PostHeader({
         <div className="flex items-center gap-2">
           <Avatar name={author.name} picture={author.picture} />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {technologies &&
-            technologies.map((t, i) => (
-              <Ship
-                key={`${i}-${slug}-${t}`}
-                value={t}
-                className="border-border-color text-content-text rounded-full border bg-transparent px-3 py-1 text-[0.7rem] tracking-[0.2em] uppercase opacity-70"
-              />
-            ))}
-        </div>
+        <TechnologyBadges technologies={technologies} />
       </div>
     </header>
   );

@@ -9,7 +9,7 @@ type StaticMarkdownProps = {
 };
 
 export default function StaticMarkdown({ content, className }: StaticMarkdownProps) {
-  const defaultClassNames = 'relative mx-auto max-w-4xl prose';
+  const defaultClassNames = 'relative mx-auto max-w-4xl prose dark:prose-invert';
 
   return (
     <div className={cn(defaultClassNames, className, markdownStyles['markdown'])}>
