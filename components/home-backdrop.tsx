@@ -20,7 +20,11 @@ const FrontBackDrop: FC = () => {
   }, [prefersReducedMotion]);
 
   return (
-    <div ref={backdrop} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+    <div
+      ref={backdrop}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -z-10 *:transition-opacity *:duration-600 *:ease-in-out starting:*:opacity-0"
+    >
       {visible &&
         !prefersReducedMotion &&
         (resolvedTheme === 'dark' ? <NightParticleCanvas /> : <NoiseParticleCanvas />)}
